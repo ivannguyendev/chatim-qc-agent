@@ -5,7 +5,7 @@ Guidance for Claude Code and AI Agents working in `chatim-qc-agent`.
 ## Project
 
 `chatim-qc-agent` is the QC automation repo: **Playwright + TypeScript** API and E2E suites for real-time chat applications.
-Input material (PRDs, captures, API docs) is **transient** and can be deleted anytime. Never link to transient input files from any tracked file (code, docs, CLAUDE.md, README, `INDEXES.csv`, `.memory/`). Copy permanent requirements into `docs/` and exact UI copy into `src/constants/`.
+Input material (PRDs, captures, API docs) is **transient** and can be deleted anytime. Never link to transient input files from any tracked file (code, docs, CLAUDE.md, README, `INDEXES.csv`). Copy permanent requirements into `docs/` and exact UI copy into `src/constants/`.
 
 Quality goals:
 
@@ -22,14 +22,6 @@ Quality goals:
 - **Row:** one file, folder or config, with the contexts that can be retrieved from it (listed in `purpose`/`key_symbols`). No line numbers.
 - **Scope:** only official files, folders, configs and docs that are confirmed correct and useful as retrieval context. Never index transient inputs (`.local/`), plans or drafts.
 - **Update:** for every new or modified file, check whether it is in scope or changes an existing row; if so, add or update the row in the same change.
-
-## Repo Memory
-
-`.memory/` is the shared, tracked memory for all agents (context, decisions and the *why* behind rules). Read `.memory/MEMORY.md` at the start of every session.
-
-- Write new memories there (one fact per file, frontmatter `name/description/metadata.type`, index line in `.memory/MEMORY.md`); update an existing file instead of duplicating.
-- Rules belong in this file; `.memory/` explains them and must not copy CLAUDE.md or TESTING.md content.
-- Never store secrets or links to transient input files (`.local/`).
 
 ## Architecture & Commands
 
@@ -48,7 +40,6 @@ tests/regression/<module>/ Detailed E2E scenarios
 tests/api/    Fast contract/integration tests without browser (business rules, limits, status codes)
 test-data/    mock-payloads/ and sample upload files (sample-files/)
 docs/         FINALIZED docs only: docs/<module>/<feature>/{checklist,testcases}.md, docs/plans/*-summary.md
-.memory/      Shared agent memory (context, decisions, rationale); index in .memory/MEMORY.md
 TESTING.md    Test engineering standards, checklist & testcase format rules, Playwright mappings
 INDEXES.csv   Codebase context search index: path,kind,purpose,key_symbols,used_by,tests
 ```
@@ -81,19 +72,18 @@ npm run lint
 
 Applies to every non-trivial task (new feature or test suite, refactor, standards change). `<agent dir>` is `.claude` for Claude, `.agent` for other agents; `YYMMDD` comes from `date +%y%m%d`.
 
-1. **Brainstorm:** read README, CLAUDE.md, `.memory/`, `INDEXES.csv` and the relevant docs. **Evidence first:** every requirement, checklist item and test case must trace to a source (PRD content copied into `docs/`, `checklist.md`, `testcases.md`, or an explicit user decision). Never invent behavior, UI copy, limits or endpoints. If the source is missing or unclear, stop and present the goal, a proposed component breakdown and the open questions; an incomplete breakdown will not be approved.
-2. **Save decisions:** `<agent dir>/plans/YYMMDD-<feature>-design.md` with decisions, assumptions, rejected alternatives (with why) and open risks.
-3. **Reviewer: phase split:** before any plan summary, a reviewer assesses the scope and discusses with the user whether to split it into milestones/phases. Each phase must be deliverable and verifiable on its own so later changes stay isolated.
-4. **Plan summary (current phase only):** `docs/plans/YYMMDD-<feature>-p<N>-summary.md` with goal, scope/out-of-scope, deliverables, acceptance criteria, evidence sources and risks. The user approves it.
-5. **Detailed plan:** `<agent dir>/plans/YYMMDD-<feature>-p<N>.md`, written only after the phase summary is approved.
-6. **Review:** a reviewer checks the detailed plan against the summary and evidence; resolve all Critical/Important findings before coding.
-7. **Code:** follow the detailed plan; report every deviation.
-8. **Test:** run the narrowest command; report exit code and pass/fail/flaky; update the phase summary to the actual build; update `INDEXES.csv` per "Code index" (Phase 5).
-9. **Close-out:**
-   - Rule check: look for new rules, conventions or decisions the user confirmed during the task; update CLAUDE.md (rules) and copy confirmed decisions from the design log into `.memory/` (rationale), since `<agent dir>/plans/` is gitignored; state what changed or "no new rules".
+1. **Brainstorm:** read README, CLAUDE.md, `INDEXES.csv` and the relevant docs. **Evidence first:** every requirement, checklist item and test case must trace to a source (PRD content copied into `docs/`, `checklist.md`, `testcases.md`, or an explicit user decision). Never invent behavior, UI copy, limits or endpoints. If the source is missing or unclear, stop and present the goal, a proposed component breakdown and the open questions; an incomplete breakdown will not be approved.
+2. **Reviewer: phase split:** before any plan summary, a reviewer assesses the scope and discusses with the user whether to split it into milestones/phases. Each phase must be deliverable and verifiable on its own so later changes stay isolated.
+3. **Plan summary (current phase only):** `docs/plans/YYMMDD-<feature>-p<N>-summary.md` with goal, scope/out-of-scope, deliverables, acceptance criteria, evidence sources and risks. The user approves it.
+4. **Detailed plan:** `<agent dir>/plans/YYMMDD-<feature>-p<N>.md`, written only after the phase summary is approved.
+5. **Review:** a reviewer checks the detailed plan against the summary and evidence; resolve all Critical/Important findings before coding.
+6. **Code:** follow the detailed plan; report every deviation.
+7. **Test:** run the narrowest command; report exit code and pass/fail/flaky; update the phase summary to the actual build; update `INDEXES.csv` per "Code index" (Phase 5).
+8. **Close-out:**
+   - Rule check: look for new rules or conventions the user confirmed during the task; update CLAUDE.md if needed; state what changed or "no new rules".
    - Progress: state the phase just finished, the next phase, and all remaining phases.
 
-For test work, Phases 1–2 below (`checklist.md`, `testcases.md`) are produced and approved as deliverables of steps 4–6 and become the evidence gate; Phases 3–5 run in steps 7–8.
+For test work, Phases 1–2 below (`checklist.md`, `testcases.md`) are produced and approved as deliverables of steps 3–5 and become the evidence gate; Phases 3–5 run in steps 6–7.
 
 ## 5-Phase Workflow Pipeline
 
@@ -154,4 +144,4 @@ F: <Feature name>
 ## Domain Gotchas
 
 - Keep UI labels, button names, and specialized terms in their original language.
-- Decision logs and detailed plans belong in `.claude/plans/` or `.agent/plans/` (gitignored like `.local/`; never un-ignore them). Never put detailed plans in `docs/`; phase plan summaries belong in `docs/plans/YYMMDD-<feature>-p<N>-summary.md`.
+- Detailed plans belong in `.claude/plans/` or `.agent/plans/` (gitignored like `.local/`; never un-ignore them). Never put detailed plans in `docs/`; phase plan summaries belong in `docs/plans/YYMMDD-<feature>-p<N>-summary.md`.
